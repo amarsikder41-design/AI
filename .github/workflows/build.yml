@@ -1,5 +1,32 @@
-- name: Build Android app
-  run: |
-    unzip -o ANUP_AI_Android_Starter.zip
-    chmod +x ANUP_AI_Android/gradlew
-    ./ANUP_AI_Android/gradlew -p ANUP_AI_Android --no-daemon assembleDebug
+name: Build ANUP AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          unzip ANUP_AI_Android_Starter.zip
+          cd ANUP_AI_Android
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANUP-AI-APK
+          path: ANUP_AI_Android/app/build/outputs/apk/debug/app-debug.apk
