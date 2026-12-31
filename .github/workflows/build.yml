@@ -1,70 +1,53 @@
-name: Build ANUP AI APK
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
-on:
-  workflow_dispatch:
+android {
+    namespace = "com.anupai.offline"
+    compileSdk = 35
 
-permissions:
-  contents: read
+    defaultConfig {
+        applicationId = "com.anupai.offline"
+        minSdk = 26
+        targetSdk = 35
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+        versionCode = 1
+        versionName = "1.0"
+    }
 
-    steps:
-      # 1. Checkout source
-      - name: Checkout source
-        uses: actions/checkout@v4
+    // Java 17 configuration
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 
-      # 2. Set up Java
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+    // Kotlin 17 configuration
+    kotlinOptions {
+        jvmTarget = "17"
+    }
 
-      # 3. Set up Android SDK
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
+    buildFeatures {
+        compose = true
+    }
+}
 
-      # 4. Install required SDK packages
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+dependencies {
 
-      # 5. Set up Gradle
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+    implementation("androidx.core:core-ktx:1.15.0")
 
-      # 6. Extract Android project
-      - name: Extract project
-        run: |
-          unzip -o ANUP_AI_Android_Starter.zip
+    implementation("androidx.activity:activity-compose:1.9.3")
 
-      # 7. Check project files
-      - name: Check project structure
-        run: |
-          echo "Checking Android project..."
-          ls -la ANUP_AI_Android
-          find ANUP_AI_Android -maxdepth 3 -type f
+    implementation(
+        platform("androidx.compose:compose-bom:2024.12.01")
+    )
 
-      # 8. Build APK
-      - name: Build APK
-        run: |
-          gradle --no-daemon \
-            -p ANUP_AI_Android \
-            assembleDebug
+    implementation("androidx.compose.ui:ui")
 
-      # 9. Upload APK
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ANUP-AI-APK
-          path: ANUP_AI_Android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
+    implementation("androidx.compose.ui:ui-tooling-preview")
+
+    implementation("androidx.compose.material3:material3")
+
+    implementation("androidx.compose.material:material-icons-extended")
+}
