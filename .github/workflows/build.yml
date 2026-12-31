@@ -20,23 +20,35 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extract project
         run: |
           unzip -o ANUP_AI_Android_Starter.zip
-          chmod +x ANUP_AI_Android/gradlew
+
+      - name: Locate Android project
+        run: |
+          echo "Checking project files..."
+          find . -name build.gradle -o -name build.gradle.kts
+          find . -name settings.gradle -o -name settings.gradle.kts
 
       - name: Build APK
         run: |
-          cd ANUP_AI_Android
-          ./gradlew assembleDebug --no-daemon
+          gradle --no-daemon \
+            -p ANUP_AI_Android \
+            assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ANUP-AI-APK
           path: ANUP_AI_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
