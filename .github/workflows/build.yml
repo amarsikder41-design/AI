@@ -3,52 +3,68 @@ name: Build ANUP AI APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # 2. Set up Java
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
+      # 3. Set up Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: 'platform-tools'
 
+      # 4. Install required SDK packages
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      # 5. Set up Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      # 6. Extract Android project
       - name: Extract project
         run: |
           unzip -o ANUP_AI_Android_Starter.zip
 
-      - name: Locate Android project
+      # 7. Check project files
+      - name: Check project structure
         run: |
-          echo "Checking project files..."
-          find . -name build.gradle -o -name build.gradle.kts
-          find . -name settings.gradle -o -name settings.gradle.kts
+          echo "Checking Android project..."
+          ls -la ANUP_AI_Android
+          find ANUP_AI_Android -maxdepth 3 -type f
 
+      # 8. Build APK
       - name: Build APK
         run: |
           gradle --no-daemon \
             -p ANUP_AI_Android \
             assembleDebug
 
+      # 9. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ANUP-AI-APK
           path: ANUP_AI_Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 7
